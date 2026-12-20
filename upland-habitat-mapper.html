@@ -250,7 +250,9 @@ input[type=range]{width:100%;accent-color:var(--blaze)}
       <button type="button" data-v="esri" title="Esri World Imagery: sharper in some places, never stored for use offline">Esri (online only)</button>
     </div>
     <p class="muted small" style="margin:6px 0 0">Satellite, Relief and Topo are from USGS The National Map. Relief is that imagery with hill shading, so ridges, draws and benches stand out. Esri imagery works only with signal and isn't kept in saved areas.</p>
-    <label class="chk" style="margin-top:8px"><input type="checkbox" id="lHab"> Habitat heat map</label>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="lNames"> Place names: towns, counties and state lines</label>
+    <p class="muted small" id="namesNote" style="margin:0">The imagery has no labels of its own, so these come from USGS and are drawn on top. Topo has its own labels, so they're left off there.</p>
+    <label class="chk"><input type="checkbox" id="lHab"> Habitat heat map</label>
     <input type="range" id="op" min="20" max="100" step="5" aria-label="Heat map opacity">
     <label class="chk"><input type="checkbox" id="lSight"> Sightings (eBird, iNaturalist and others)</label>
     <p class="muted small" id="sightNote"></p>
@@ -295,7 +297,7 @@ input[type=range]{width:100%;accent-color:var(--blaze)}
 
   <footer class="fine">
     <p>Scores are predictions from each bird's habitat needs, terrain and land cover. They aren't counts of birds. Season dates come from each state's 2026–27 rules (some from published summaries; see the Rules link) and can change, so always check land ownership, access and the state wildlife agency's current regulations: several of these birds are protected or have no open season.</p>
-    <p>Data: elevation from AWS Terrain Tiles (USGS 3DEP and others), with Mapterhorn as a backup; public land from USGS PAD-US 4.1, Colorado Parks and Wildlife and Texas Parks and Wildlife; forest roads from the USDA Forest Service; land cover from the USGS <a href="https://www.mrlc.gov/" target="_blank" rel="noopener">Annual NLCD</a> (USGS EROS, with MRLC, GeoPlatform and USDA FAS as backups); rangeland cover from USGS RCMAP; vegetation types from LANDFIRE 2025; public roads from US Census TIGER (TIGERweb), with OpenStreetMap (© OpenStreetMap contributors, ODbL, through the Overpass API) as a backup; fire perimeters from MTBS and NIFC; snow depth from NOAA NOHRSC; rain from PRISM through ACIS; drought from the U.S. Drought Monitor; today's weather from the National Weather Service (or Open-Meteo); state outlines from the US Census Bureau (cartographic boundary file, 1:20,000,000); range maps from USGS GAP; power lines from HIFLD transmission lines (copies at DOE NETL and GeoPlatform, or OpenStreetMap); wind turbines from the U.S. Wind Turbine Database (or OpenStreetMap); Texas wells from the Railroad Commission of Texas; sightings from <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF.org</a> (eBird, iNaturalist and others, 2000 on); place names from the US Census Gazetteer and USGS GNIS, with OpenStreetMap Nominatim as a backup; base maps from USGS The National Map (Esri World Imagery as an online-only option: Esri, Vantor, Earthstar Geographics, and the GIS User Community).</p>
+    <p>Data: elevation from AWS Terrain Tiles (USGS 3DEP and others), with Mapterhorn as a backup; public land from USGS PAD-US 4.1, Colorado Parks and Wildlife and Texas Parks and Wildlife; forest roads from the USDA Forest Service; land cover from the USGS <a href="https://www.mrlc.gov/" target="_blank" rel="noopener">Annual NLCD</a> (USGS EROS, with MRLC, GeoPlatform and USDA FAS as backups); rangeland cover from USGS RCMAP; vegetation types from LANDFIRE 2025; public roads from US Census TIGER (TIGERweb), with OpenStreetMap (© OpenStreetMap contributors, ODbL, through the Overpass API) as a backup; fire perimeters from MTBS and NIFC; snow depth from NOAA NOHRSC; rain from PRISM through ACIS; drought from the U.S. Drought Monitor; today's weather from the National Weather Service (or Open-Meteo); state outlines from the US Census Bureau (cartographic boundary file, 1:20,000,000); range maps from USGS GAP; power lines from HIFLD transmission lines (copies at DOE NETL and GeoPlatform, or OpenStreetMap); wind turbines from the U.S. Wind Turbine Database (or OpenStreetMap); Texas wells from the Railroad Commission of Texas; sightings from <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF.org</a> (eBird, iNaturalist and others, 2000 on); place search from the US Census Gazetteer and USGS GNIS, with OpenStreetMap Nominatim as a backup; map labels (towns, counties and state lines) from USGS The National Map's governmental unit boundaries; base maps from USGS The National Map (Esri World Imagery as an online-only option: Esri, Vantor, Earthstar Geographics, and the GIS User Community).</p>
     <p>Copyright © 2026 Corbitt Armstrong.</p>
   </footer>
 </aside>
@@ -878,7 +880,7 @@ const AREAS=[
 ];
 
 /* ---------- saved settings ---------- */
-const S={sp:'bobwhite',season:'fall',period:null,useLog:false,logAllWpt:false,dogF:75,mode:'rules',trust:'med',base:'sat',op:75,lHab:true,lSight:true,lCover:false,pShow:true,pOnly:false,lRoads:true,lClosed:false,useRC:true,useLF:true,vegShow:'none',minRoad:0,rankAccess:false,loopMi:3,useFire:true,useSnow:true,useInfra:true,view:null};
+const S={sp:'bobwhite',season:'fall',period:null,useLog:false,logAllWpt:false,dogF:75,mode:'rules',trust:'med',base:'sat',lNames:true,op:75,lHab:true,lSight:true,lCover:false,pShow:true,pOnly:false,lRoads:true,lClosed:false,useRC:true,useLF:true,vegShow:'none',minRoad:0,rankAccess:false,loopMi:3,useFire:true,useSnow:true,useInfra:true,view:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 /* Hunting and scouting periods. Each uses the fall or spring rule set (plus any `periods` overrides in the rules
    table); sightings and seasonal Forest Service roads follow its months. */
@@ -947,6 +949,7 @@ map.createPane('veg').style.zIndex=412;
 map.createPane('pub').style.zIndex=415;
 map.createPane('roads').style.zIndex=430;
 map.createPane('loop').style.zIndex=440;
+map.createPane('names').style.zIndex=445;
 map.createPane('sight').style.zIndex=450;
 /* Base maps from USGS The National Map (public domain, no use limits). Each service's tile cache stops at level 16
    (maxScale 9027.98 in its service description; level 17 tiles return 404, checked December 2026), so tiles are
@@ -964,7 +967,61 @@ const BASES={
   esri:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:17,maxNativeZoom:18,attribution:'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community'})
 };
 let baseLayer=null;
-function setBase(v){if(!BASES[v])v='sat';S.base=v;if(baseLayer)baseLayer.remove();baseLayer=BASES[v].addTo(map);segOn('#base',v);save();}
+function setBase(v){if(!BASES[v])v='sat';S.base=v;if(baseLayer)baseLayer.remove();baseLayer=BASES[v].addTo(map);segOn('#base',v);save();syncNames();}
+/* Place names over the imagery. USGS (and Esri) imagery has no labels, so town, community and county names and state
+   and county lines are drawn on top from USGS The National Map's Governmental Unit Boundaries service (public domain,
+   no key; checked from a browser in December 2026: it answers as a plain image, in about 1 to 4 s for a full view).
+   The service's own label styles mix dark town names with pale county names that have no outline, so they are
+   restyled here (white or pale yellow text with a dark halo) to read on light and dark imagery and on the heat map. The server draws one picture for the whole view, since labels
+   get cut at the edges of map tiles. Topo has its own labels, so the layer is left off there. The zoom cut-offs
+   below are starting choices by judgment, to keep wide views uncluttered: state names to zoom 7, towns of 10,000+
+   from zoom 7, county names and smaller towns from zoom 8 and 9, unincorporated communities from zoom 10. */
+const GOVUNITS='https://carto.nationalmap.gov/arcgis/rest/services/govunits/MapServer';
+const NAMES_ATTR='Place names: USGS The National Map';
+const NAMES_Q=(()=>{
+  const ts=(c,sz)=>({type:'esriTS',color:c,haloColor:[0,0,0,220],haloSize:1.5,font:{family:'Segoe UI Semibold',size:sz}});
+  const cls=(e,c,sz,mn,mx,where)=>({labelExpression:e,symbol:ts(c,sz),minScale:mn,maxScale:mx,...(where?{where}:{})});
+  const lab=(id,list)=>({id,source:{type:'mapLayer',mapLayerId:id},drawingInfo:{renderer:{type:'simple',symbol:{type:'esriSFS',style:'esriSFSNull'}},showLabels:true,labelingInfo:list}});
+  const line=(id,c,w)=>({id,source:{type:'mapLayer',mapLayerId:id},drawingInfo:{renderer:{type:'simple',symbol:{type:'esriSFS',style:'esriSFSNull',outline:{type:'esriSLS',style:'esriSLSSolid',color:c,width:w}}}}});
+  const W=[255,255,255,255],Y=[245,230,150,255];
+  /* Service layers: 1 state names (small scale), 3 county names, 4 incorporated places, 5 unincorporated places
+     (Census CDPs), 21 and 22 state lines (small and large scale), 23 county lines. Scales: 4.7M is about zoom 7,
+     2.4M zoom 8, 1.2M zoom 9, 600k zoom 10. The address this makes is about 5,000 characters; a longer version of this
+     list was refused as too long (HTTP 414), so keep it short. */
+  return encodeURIComponent(JSON.stringify([
+    lab(1,[cls('[STATE_NAME]',W,13,36e6,2.4e6)]),
+    lab(3,[cls('[COUNTY_NAME] CONCAT " Co"',Y,13,2.4e6,0,'FCODE IN (61200,61299)'),cls('[COUNTY_NAME]',Y,13,2.4e6,0,'FCODE NOT IN (61200,61299)')]),
+    lab(4,[cls('[PLACE_NAME]',W,12,4.7e6,0,'POPULATION >= 10000'),cls('[PLACE_NAME]',W,10.5,1.2e6,0,'POPULATION < 10000 OR POPULATION IS NULL')]),
+    lab(5,[cls('[PLACE_NAME]',[235,235,235,255],10,6e5,0)]),
+    line(22,[255,255,255,210],2),line(21,[255,255,255,190],1.5),line(23,[245,230,150,160],1)]));
+})();
+let namesLayer=null,namesTok=0,namesTimer=0,namesFailed=false;
+const namesWanted=()=>S.lNames&&S.base!=='topo';
+function namesNote(){
+  const el=$('#namesNote');if(!el)return;
+  el.textContent=namesWanted()&&namesFailed?'Place names didn\'t load from USGS just now. They\'ll try again when you move the map.'
+    :S.lNames&&S.base==='topo'?'Topo has its own place names, so this layer is left off there.'
+    :'The imagery has no labels of its own, so these come from USGS and are drawn on top. Topo has its own labels, so they\'re left off there.';
+}
+function syncNames(){
+  clearTimeout(namesTimer);
+  if(!namesWanted()){namesTok++;if(namesLayer){namesLayer.remove();namesLayer=null;}namesFailed=false;namesNote();return;}
+  namesTimer=setTimeout(loadNames,150);
+}
+function loadNames(){
+  const z=map.getZoom(),pb=map.getPixelBounds(),w=pb.max.x-pb.min.x,h=pb.max.y-pb.min.y;if(w<2||h<2)return;
+  /* Twice the pixels at twice the dpi on high-density screens: the same map scale and text size, but sharp. The
+     service draws at most 4096 pixels a side. */
+  const r=Math.max(1,Math.min(2,window.devicePixelRatio||1,4096/w,4096/h)),res=CIRC/(256*2**z);
+  const bb=[pb.min.x*res-HALF,HALF-pb.max.y*res,pb.max.x*res-HALF,HALF-pb.min.y*res].map(v=>v.toFixed(1)).join(',');
+  const u=`${GOVUNITS}/export?bbox=${bb}&bboxSR=3857&imageSR=3857&size=${Math.round(w*r)},${Math.round(h*r)}&dpi=${Math.round(96*r)}&format=png32&transparent=true&dynamicLayers=${NAMES_Q}&f=image`;
+  const bounds=L.latLngBounds(map.unproject(L.point(pb.min.x,pb.max.y),z),map.unproject(L.point(pb.max.x,pb.min.y),z)),tok=++namesTok,im=new Image();
+  /* The new picture replaces the old one only once it has loaded, so the names don't blink while the map moves. */
+  im.onload=()=>{if(tok!==namesTok||!namesWanted())return;const old=namesLayer;namesFailed=false;
+    namesLayer=L.imageOverlay(im,bounds,{pane:'names',interactive:false,attribution:NAMES_ATTR}).addTo(map);if(old)old.remove();namesNote();};
+  im.onerror=()=>{if(tok!==namesTok)return;console.warn('Place names (USGS govunits) failed to load');namesFailed=true;namesNote();};
+  im.src=u;
+}
 let nlcdIdx=0;
 /* Land cover overlay: a WMS for the GeoServer sources, ArcGIS image exports for the others. */
 const CoverTiles=L.TileLayer.extend({getTileUrl(c){const r=CIRC/(256*2**c.z),x0=c.x*256*r-HALF,y1=HALF-c.y*256*r,b=[x0,y1-256*r,x0+256*r,y1].map(v=>v.toFixed(2)).join(',');
@@ -2875,10 +2932,12 @@ $('#gpx').addEventListener('click',()=>{
   saveFile(xml,`${sp.id}-top-spots.gpx`,'application/gpx+xml');
 });
 map.on('click',e=>whyHere(e.latlng));
-map.on('moveend',()=>{const c=map.getCenter();S.view={lat:+c.lat.toFixed(5),lng:+c.lng.toFixed(5),z:map.getZoom()};save();updateGo();updateHint();});
+map.on('moveend',()=>{const c=map.getCenter();S.view={lat:+c.lat.toFixed(5),lng:+c.lng.toFixed(5),z:map.getZoom()};save();updateGo();updateHint();syncNames();});
+map.on('resize',syncNames);
+$('#lNames').addEventListener('change',e=>{S.lNames=e.target.checked;save();syncNames();});
 
 /* ---------- start ---------- */
-setBase(S.base);segOn('#season',S.period);segOn('#mode',S.mode);segOn('#trust',S.trust);
+$('#lNames').checked=S.lNames;setBase(S.base);segOn('#season',S.period);segOn('#mode',S.mode);segOn('#trust',S.trust);
 $('#lHab').checked=S.lHab;$('#op').value=S.op;$('#lSight').checked=S.lSight;$('#lCover').checked=S.lCover;if(S.lCover)coverLayer.addTo(map);
 $('#pShow').checked=S.pShow;$('#pOnly').checked=S.pOnly;$('#legPub').hidden=!S.pShow;
 $('#lRoads').checked=S.lRoads;$('#lClosed').checked=S.lClosed;syncRoads();
