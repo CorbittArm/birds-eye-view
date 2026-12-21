@@ -559,6 +559,27 @@ const RS={
   RO=(st,from,to,txt,parts)=>({s:'open',from,to,...(txt?{txt}:{}),...(parts?{parts}:{}),src:RS[st]}),
   RC=(st,txt)=>({s:'closed',txt,src:RS[st]}),
   RV=(st,txt)=>({s:'varies',txt,src:RS[st]});
+/* Woodcock seasons, 2026-27 (researched December 2026). Federal outside dates for both the Eastern and Central
+   Management Regions are Sept 13 to Jan 31, with up to 45 days and 3 birds a day (the FWS 2026 woodcock harvest memo,
+   posted by Maryland DNR). Eastern states plus Illinois and Indiana: the FWS 2026-27 seasons memorandum
+   (MGBHM-2026-02). States that close Sundays (Maine, Massachusetts and a few others) spread their 45 days over a longer
+   span. Agency pages: AL, KS, KY, MN, MO, ND, NE, OH, TN, TX and WI, plus Michigan's page (its dates confirmed by onX
+   and other summaries). onX summaries: AR, IA, MS and OK. Louisiana's dates are the Commission's proposal. South
+   Dakota and Colorado list no woodcock season. Western states have no entry: woodcock don't live there. */
+const WC_MEMO='https://www.fws.gov/sites/default/files/documents/2026-09/mgbh-memorandum-2026-seasons_0.pdf',
+  WC_SRC={AL:'https://outdooralabama.com/woodcock-season',AR:'https://www.onxmaps.com/hunt/research-tools/us/arkansas/woodcock',
+    IA:'https://www.onxmaps.com/hunt/research-tools/us/iowa/woodcock',KS:'https://ksoutdoors.gov/Hunting/Migratory-Birds/Woodcock',
+    KY:'https://fw.ky.gov/Hunt/Pages/ky-hunting-fishing-seasons-planner.aspx',
+    LA:'https://www.wlf.louisiana.gov/assets/Resources/Publications/Commission_Action_Items/2026-2027-Proposed-Hunting-Dates.pdf',
+    MI:'https://www.michigan.gov/dnr/managing-resources/laws/regulations/small-game/season-dates-and-bag-limits',
+    MN:'https://dnr.state.mn.us/hunting/upland-birds/seasons.html',MO:'https://mdc.mo.gov/node/303485',
+    MS:'https://www.onxmaps.com/hunt/research-tools/us/mississippi/woodcock',
+    ND:'https://gf.nd.gov/gnf/regulations/docs/combination/Combo-Hunting-Trapping-Guide26.pdf',
+    NE:'https://digital.outdoornebraska.gov/i/1545976/9',
+    OH:'https://dam.assets.ohio.gov/image/upload/ohiodnr.gov/documents/wildlife/news/2026-27_Hunting_Seasons.pdf',
+    OK:'https://www.onxmaps.com/hunt/research-tools/us/oklahoma/woodcock',TN:'https://www.tn.gov/twra/article/waterfowl-hunting',
+    WI:'https://dnr.wisconsin.gov/topic/Hunt/waterfowl'},
+  WO=(st,from,to,txt,parts)=>({...RO(st,from,to,txt,parts),src:WC_SRC[st]||WC_MEMO});
 const PRAIRIE_INFRA={line:[[0,.2],[100,.2],[101,.6],[3000,1]],turbine:[[0,.6],[8000,1]],well:[[0,.6],[3000,1]]};
 const gsage={id:'gsage',name:'Greater sage-grouse',sci:'Centrocercus urophasianus',key:5959240,group:'Grouse',sensitive:true,gap:['Greater Sage-grouse (Centrocercus urophasianus) bGRSGx v1'],regs:{TX:TX_NONE,CO:{s:'open',from:'2026-09-12',to:'2026-09-18',txt:'Listed units only; North Park (units 6, 16, 17, 161, 171) Sep 12 to 13 only.'+CO_PERMIT,src:CO_REG},
     CA:RC('CA','No permits were adopted for 2026-27 in any of the four zones.'),ID:RV('ID','Tag required; zone seasons are in a separate brochure.'),
@@ -829,6 +850,52 @@ const SPECIES=[
     /* In winter white-tailed ptarmigan feed on willow buds above the snow (Braun and Schmidt 1971, Proceedings of a
        Grouse and Quail Symposium), so snow deep enough to bury willow lowers the score. Depths are starting estimates. */
     snow:{on:100,t:[LO,LO,100,250],floor:.2,w:1}}}},
+ /* American woodcock. Sources for the rules:
+    - Kelley, Williamson and Cooper 2008, American Woodcock Conservation Plan (Wildlife Management Institute): dense
+      young forest, mostly under 30 years old, gives daytime feeding cover and nest sites; birds commute at dusk and
+      dawn to openings (old fields, forest openings, young clearcuts) used as singing grounds in spring and night roosts.
+    - Rabe, Prince and Beaver 1983 (The Auk 100:711-716): woodcock pick feeding sites by soil cues tied to the moist
+      soils earthworms prefer, and earthworms are most of the diet. Hence the water, draw and slope factors.
+    - Krementz and Pendleton 1994 (Canadian Journal of Zoology 72:1945-1950), Atlantic coast in winter: shrubland was
+      preferred at every site; bottomland hardwoods and pine-hardwoods were used more than expected; pine plantations
+      were used no more than their share, often less.
+    All numbers are starting estimates by judgment from these descriptions, not fitted values. NLCD can't tell young
+    forest from old, so shrub and woody wetland carry the most weight and LANDFIRE types refine it where they load.
+    The GAP layer name follows GAP's pattern but isn't confirmed: the GAP service answered 404 for every layer when
+    checked from a browser in December 2026, so the range check uses GBIF sightings. */
+ {id:'woodcock',name:'American woodcock',sci:'Scolopax minor',key:2481695,group:'Woodcock',gap:["American Woodcock (Scolopax minor) bAMWOx v1"],regs:{
+    TX:{s:'open',from:'2026-12-18',to:'2027-01-31',txt:'Statewide.',src:TX_REG},CO:CO_NONE,
+    AL:WO('AL','2026-12-18','2027-01-31'),AR:WO('AR','2026-11-07','2026-12-21'),CT:WO('CT','2026-10-22','2026-12-12'),
+    DE:WO('DE','2026-11-23','2027-01-24','Nov 23 to Dec 6 and Dec 25 to Jan 24.',[['2026-11-23','2026-12-06'],['2026-12-25','2027-01-24']]),
+    FL:WO('FL','2026-12-18','2027-01-31'),GA:WO('GA','2026-12-05','2027-01-18'),IA:WO('IA','2026-10-03','2026-11-16'),
+    IL:WO('IL','2026-10-17','2026-11-30'),IN:WO('IN','2026-10-15','2026-11-28'),KS:WO('KS','2026-10-17','2026-11-30'),
+    KY:WO('KY','2026-10-24','2026-12-09','Oct 24 to Nov 13 and Nov 16 to Dec 9.',[['2026-10-24','2026-11-13'],['2026-11-16','2026-12-09']]),
+    LA:WO('LA','2026-12-18','2027-01-31','Proposed dates from the Commission notice.'),
+    MA:WO('MA','2026-10-01','2026-11-21','No Sunday hunting.'),
+    MD:WO('MD','2026-10-24','2027-01-27','Oct 24 to Nov 27 and Jan 11 to 27.',[['2026-10-24','2026-11-27'],['2027-01-11','2027-01-27']]),
+    ME:WO('ME','2026-09-26','2026-11-17','No Sunday hunting.'),MI:WO('MI','2026-09-15','2026-10-29','Free woodcock stamp required.'),
+    MN:WO('MN','2026-09-19','2026-11-02'),MO:WO('MO','2026-10-18','2026-12-01'),MS:WO('MS','2026-12-18','2027-01-31'),
+    NC:WO('NC','2026-12-10','2027-01-30'),ND:WO('ND','2026-09-19','2026-11-02'),NE:WO('NE','2026-10-03','2026-11-16'),
+    NH:WO('NH','2026-10-01','2026-11-14'),
+    NJ:WO('NJ','2026-10-24','2026-12-31','North zone Oct 24 to 31 and Nov 3 to Dec 5; south zone Nov 7 to Dec 5 and Dec 19 to 31.',[['2026-10-24','2026-10-31'],['2026-11-03','2026-12-05'],['2026-12-19','2026-12-31']]),
+    NY:WO('NY','2026-10-01','2026-11-14'),OH:WO('OH','2026-10-16','2026-11-29'),OK:WO('OK','2026-11-07','2026-12-21'),
+    PA:WO('PA','2026-10-17','2026-12-08'),RI:WO('RI','2026-10-17','2026-11-30'),SC:WO('SC','2026-12-18','2027-01-31'),
+    SD:{s:'unlisted',txt:'No woodcock season found in South Dakota\'s 2026 rules.',src:RS.SD},
+    TN:WO('TN','2026-11-14','2027-01-31','Nov 14 to Dec 6 and Jan 10 to 31.',[['2026-11-14','2026-12-06'],['2027-01-10','2027-01-31']]),
+    VA:WO('VA','2026-11-11','2027-01-18','Nov 11 to Dec 1 and Dec 26 to Jan 18.',[['2026-11-11','2026-12-01'],['2026-12-26','2027-01-18']]),
+    VT:WO('VT','2026-09-26','2026-11-09'),WI:WO('WI','2026-09-19','2026-11-02'),
+    WV:WO('WV','2026-10-17','2026-12-08','Oct 17 to Nov 21 and Nov 30 to Dec 8.',[['2026-10-17','2026-11-21'],['2026-11-30','2026-12-08']])},
+  looks:'Young, dense hardwood and shrub thickets on moist soil, such as alder, aspen and regrowing clearcuts, close to small openings. Wintering birds in the South use bottomland hardwoods, shrubby thickets and young pine with a hardwood understory.',
+  cover:{21:.1,41:.8,42:.3,43:.7,52:1,71:.15,81:.15,82:.05,90:1,95:.35},
+  f:{land:{r:250,w:1.2},woody:{r:400,t:[.3,.6,2,3],w:1},water:{t:[LO,LO,500,2000],w:.6},tpi:{pref:'draw',s:8,w:.5},
+    slope:{t:[LO,LO,15,30],w:.5},elev:{t:[LO,LO,1200,1700],w:.6},dev:{d:300,w:.4},
+    evt:{w:1.3,d:.1,s:{aspen:1,riparian:1,willow:.9,deciduous:.8,wetland:.6,ruderal:.6,mtnshrub:.6,oak:.5,mtnconifer:.3,grass:.15,ag:.1,developed:.05,water:0},replaces:['cover']}},
+  /* Woodcock probe the soil for earthworms, so snow cover cuts off feeding; by judgment the score falls from 5 cm of
+     snow to a floor at 20 cm. */
+  fall:{f:{snow:{on:5,t:[LO,LO,5,20],floor:.15,w:1}}},
+  /* Spring: singing grounds are openings near young forest (Kelley et al. 2008), so some open ground within 300 m
+     counts. NLCD shrub is in that share too; young clearcuts serve as singing grounds. Thresholds are judgment. */
+  spring:{cover:{71:.4,81:.35,95:.45},f:{prairie:{r:300,t:[.02,.08,.5,.8],w:.6}}}},
 ];
 const SP=Object.fromEntries(SPECIES.map(s=>[s.id,s]));
 const FLAB={cover:'Cover at this spot',land:'Cover nearby',woody:'Brush and tree mix',trees:'Tree cover',shrub:'Sagebrush and shrub extent',crop:'Cropland share',prairie:'Grass and shrub extent',water:'Water nearby',dev:'Away from development',elev:'Elevation',slope:'Slope',aspect:'Slope direction',tpi:'Draws and ridges',
@@ -876,6 +943,7 @@ const AREAS=[
  ['Colorado','Gunnison Basin (Gunnison sage-grouse)','gunnison',38.6,-106.85,12],
  ['Colorado','Grand Valley canyons (chukar)','chukar',39.15,-108.4,12],
  ['Colorado','Grand Mesa (dusky grouse)','dusky',39.05,-107.95,12],
+ ['Texas','Angelina National Forest bottoms (woodcock)','woodcock',31.1,-94.25,12],
  ['Colorado','Guanella Pass alpine (ptarmigan)','ptarmigan',39.6,-105.72,13],
 ];
 
@@ -2843,7 +2911,7 @@ function tunedTools(){
 const LOG_KEY='uplandHabitatMapper.log';
 let HLOG=(()=>{try{return JSON.parse(localStorage.getItem(LOG_KEY)||'[]');}catch(e){return[];}})();
 const saveLog=()=>{try{localStorage.setItem(LOG_KEY,JSON.stringify(HLOG));return true;}catch(e){return false;}};
-const FLUSH_RE=/flush|covey|point|bird|rooster|hen\b|cock|grouse|quail|pheasant|chukar|partridge|\bhun|chicken|sharptail|ptarmigan|bobwhite|scaled|gambel/i;
+const FLUSH_RE=/flush|covey|point|bird|rooster|hen\b|cock|grouse|quail|pheasant|chukar|partridge|\bhun|chicken|sharptail|ptarmigan|bobwhite|scaled|gambel|woodcock|timberdoodle/i;
 function parseGPX(text,name){
   const doc=new DOMParser().parseFromString(text,'application/xml');if(doc.querySelector('parsererror'))throw new Error(name+' isn\'t a readable GPX file');
   const ll=e=>[+e.getAttribute('lat'),+e.getAttribute('lon')],okP=p=>isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
@@ -2886,7 +2954,7 @@ function logCells(){
 }
 
 /* ---------- controls ---------- */
-$('#sp').innerHTML=['Quail','Pheasant','Partridges','Grouse'].map(g=>`<optgroup label="${g}">`+SPECIES.filter(s=>s.group===g).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')+'</optgroup>').join('');
+$('#sp').innerHTML=['Quail','Pheasant','Partridges','Grouse','Woodcock'].map(g=>`<optgroup label="${g}">`+SPECIES.filter(s=>s.group===g).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')+'</optgroup>').join('');
 $('#jump').innerHTML='<option value="">Choose an area…</option>'+['Texas','Colorado'].map(st=>`<optgroup label="${st}">`+AREAS.map((a,i)=>a[0]===st?`<option value="${i}">${esc(a[1])}</option>`:'').join('')+'</optgroup>').join('');
 $('#sp').addEventListener('change',e=>{S.sp=e.target.value;save();updateLooks();rescore();});
 $('#season').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(!v||v===S.period||!PERIODS[v])return;S.period=v;S.season=PERIODS[v].set;segOn('#season',v);save();updateLooks();rescore();});
